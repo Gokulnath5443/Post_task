@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>comment</title>
+    <style>
+        * {
+            margin: 0%;
+            padding: 0%;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-areas:
+                "left-side-artcle comment-container comment-container comment-container comment-container ";
+            /* background-color: rgb(0, 0, 0); */
+        }
+
+        .left-side-artcle {
+            background-color: #9301e2;
+            height: 100vh;
+            grid-area: left-side-artcle;
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 50px;
+
+        }
+
+        .comment-container {
+            grid-area: comment-container;
+            background-color: #F6F6F6;
+            height: 100%;
+            position: relative;
+        }
+
+        .comment-session {
+            /* background-color: #FFFFFF; */
+            width: 50%;
+            margin: auto;
+
+            margin-top: 3%;
+            margin-bottom: 3%;
+        }
+
+        button {
+            padding: 10px;
+            border: none;
+            color: #FFFFFF;
+            border-radius: 5px;
+            font-weight: bold;
+            background-color: #3778FF;
+        }
+
+        .inner-comment {
+            background-color: #FFFFFF;
+            margin-bottom: 3px;
+            padding: 15px 15px;
+            margin-bottom: 20px;
+        }
+
+        .comment-heading {
+            font-weight: bold;
+            font-size: large;
+            margin-bottom: 10px;
+        }
+
+        .comment {
+            font-size: large;
+            margin-bottom: 10px;
+        }
+
+        .author {
+            font-size: large;
+            margin-bottom: 10px;
+        }
+
+        span {
+            font-weight: bold;
+        }
+
+        .popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .popup-box {
+            background: #ffffff;
+            width: 600px;
+            padding: 20px;
+            border-radius: 6px;
+        }
+
+        p {
+            font-weight: bold;
+            font-size: x-large;
+            margin-bottom: 13px;
+        }
+
+        .name {
+            padding: 10px;
+            width: 63%;
+            font-size: large;
+        }
+
+        textarea {
+            padding: 10px;
+            width: 63%;
+            font-size: large;
+        }
+
+        .authors {
+            padding: 10px;
+            width: 63%;
+            font-size: large;
+        }
+
+        .postbtn {
+            margin-left: 80%;
+            margin-top: 3%;
+            position: absolute;
+        }
+        hr{
+            margin-bottom: 3%;
+        }
+        .left-btn-container{
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .left-btn{
+            padding: 15px;
+            background-color: #9F00EF;
+            font-size: large;
+            font-weight: bold;
+        }
+        .left-footer-text{
+           display: flex;
+           flex-direction: column;
+           justify-content: center;
+           align-items: center;
+            color: #FFFFFF;
+        }
+        .log-user-text{
+            font-size: x-large;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-grid">
+         <div class="left-side-artcle">
+
+            <div class="left-btn-container">
+             <button class="left-btn">Post</button>
+             <button class="left-btn">Reel</button>
+            </div>
+            <div class="left-footer-text">
+                <div class="log-text" >Logging in</div>
+                
+                <div class="log-user-text">Gokulnath</div>
+            </div>
+
+         </div>
+        <div class="comment-container">
+            <button onclick="popup()" class="postbtn">Create post</button>
+            <div class="comment-session">
+
+            </div>
+        </div>
+    </div>
+
+
+    <!--  -->
+    <div class="popup" id="popup">
+        <form class="popup-box" >
+            <p>Create Post :</p>
+
+            <input class="name" type="text" placeholder="Name"><br><br>
+            <textarea placeholder="Comment"></textarea><br><br>
+            <input class="authors" type="text" placeholder="Author"><br><br>
+
+            <button >Post</button>
+        </form>
+    </div>
+    <!--  -->
+
+    <script>
+        let xhr = new XMLHttpRequest()
+
+
+        xhr.open("GET", "http://localhost:3000/user")
+        xhr.onload = () => {
+            let obj = JSON.parse(xhr.response)
+            console.log(obj);
+            let main = document.querySelector(".comment-session")
+            obj.forEach(element => {
+                console.log(element);
+
+                let div = document.createElement("div")
+                div.className = "inner-comment"
+                div.innerHTML = ` <div class="comment-heading">
+                        ${element.name}
+                    </div>
+                    <div class="comment">
+                        ${element.content}
+                    </div>
+                    <div class="author">
+                        <span>author : </span>${element.author}
+                    </div>
+                    <hr>
+                    <div class="comment-heading">
+                        Comment:
+                    </div>
+                    <div>nice content!!!<div>
+                    
+                    `
+                main.prepend(div)
+            });
+
+
+        }
+        xhr.send()
+
+
+
+    let title = document.querySelector(".name");
+    let comments = document.querySelector("textarea");
+    let authorname = document.querySelector(".authors");
+    let form = document.querySelector(".popup-box");
+
+    form.addEventListener("submit", function (e) {
+        e.preventDefault(); 
+
+        let postXhr = new XMLHttpRequest();
+        postXhr.open("POST", "http://localhost:3000/user");
+        postXhr.setRequestHeader("Content-Type", "application/json");
+
+        let data = {
+            name: title.value,
+            content: comments.value,
+            author: authorname.value
+        };
+
+        postXhr.onload = () => {
+            console.log("Post success", postXhr.responseText);
+            closePopup();  
+            form.reset();  
+            
+        };
+
+        postXhr.send(JSON.stringify(data));
+    });
+
+    function popup() {
+        document.getElementById("popup").style.display = "flex";
+    }
+
+    function closePopup() {
+        document.getElementById("popup").style.display = "none";
+    }
+
+
+
+    </script>
+
+
+
+
+
+
+
+</body>
+
+</html>
+
